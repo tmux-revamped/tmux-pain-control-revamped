@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.2.0...v3.2.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([ac7a116](https://github.com/tmux-revamped/tmux-pain-control-revamped/commit/ac7a116496a145bbb1506c70797836c7f1af2b09))
+
 # [3.2.0](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.1.3...v3.2.0) (2026-11-19)
 
 
