@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${PAIN_CONTROL_REVAMPED_STATE_LOADED:-}" ] && return 0
 PAIN_CONTROL_REVAMPED_STATE_LOADED=1
@@ -73,7 +72,6 @@ PAIN_CONTROL_REVAMPED_TMUX=""
 PAIN_CONTROL_REVAMPED_NOTES=0
 PAIN_CONTROL_REVAMPED_NOWRAP=0
 PAIN_CONTROL_REVAMPED_PATH='#{pane_current_path}'
-REVAMPED_LOG_NS=pain-control-revamped
 PAIN_CONTROL_REVAMPED_KINDS='resize	number
 new_window_path	true on 1 false off 0
 no_wrap	on off

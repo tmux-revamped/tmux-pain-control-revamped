@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -18,8 +17,9 @@ teardown() {
 }
 
 zoom() {
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" TMUX_PANE="$1" run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/pain-control-revamped" zoom
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  TMUX="${TMUX_SOCKET},1,0" TMUX_PANE="$1" run --separate-stderr "${shell[@]}" "${ROOT}/bin/pain-control-revamped" zoom
 }
 
 panes() {
@@ -118,10 +118,11 @@ panes() {
 @test "zoom - without a tmux pane the command fails and says why" {
   # Arrange
   teardown_tmux_server
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/pain-control-revamped" zoom
+  TMUX="${TMUX_SOCKET},1,0" run --separate-stderr "${shell[@]}" "${ROOT}/bin/pain-control-revamped" zoom
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -130,7 +131,7 @@ panes() {
 
 @test "zoom - the bound key zooms from a checkout path with a space, a hash and a quote" {
   # Arrange
-  local copy="${BATS_TEST_TMPDIR}/it's #1 dir" listing binding
+  local copy="${BATS_TEST_TMPDIR:?}/it's #1 dir" listing binding
   mkdir -p "${copy}"
   cp -Rf "${ROOT}/bin" "${ROOT}/lib" "${copy}/"
   listing=$(PAIN_CONTROL_REVAMPED_ZOOM_KEY=Z sh "${copy}/bin/pain-control-revamped" list)

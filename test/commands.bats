@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -14,8 +13,9 @@ setup() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/pain-control-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/pain-control-revamped" "$@"
 }
 
 plain_tty() {
@@ -63,10 +63,11 @@ plain_tty() {
 @test "commands - apply binds every key in one tmux call and prints nothing" {
   # Arrange
   export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/pain-control-revamped" apply
+  run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/pain-control-revamped" apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -172,7 +173,8 @@ plain_tty() {
 
 @test "commands - an inherited guard variable of the plugin is ignored" {
   # Arrange
-  export PAIN_CONTROL_REVAMPED_PAIN_LOADED=1 PAIN_CONTROL_REVAMPED_CORE_LOADED=1
+  export PAIN_CONTROL_REVAMPED_PAIN_LOADED=1
+  export PAIN_CONTROL_REVAMPED_CORE_LOADED=1
 
   # Act
   tool version

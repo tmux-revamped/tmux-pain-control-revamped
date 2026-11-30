@@ -3,46 +3,43 @@
 [ -n "${PAIN_CONTROL_REVAMPED_PAIN_LOADED:-}" ] && return 0
 PAIN_CONTROL_REVAMPED_PAIN_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
 
 pain_control_revamped_format() {
   printf '%s\n' "${PAIN_CONTROL_REVAMPED_SETTINGS}" | awk -F '\t' '{ printf "%s#{@pain_control_revamped_%s}", (NR > 1 ? "\t" : ""), $1 }'
 }
 
 pain_control_revamped_resolve() {
-  env | PAIN_CONTROL_REVAMPED_ROWS="${PAIN_CONTROL_REVAMPED_SETTINGS}" PAIN_CONTROL_REVAMPED_LIVE="$1" awk '
+  pain_control_revamped_resolve_rows="${PAIN_CONTROL_REVAMPED_SETTINGS}" pain_control_revamped_resolve_values="$1" awk "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["PAIN_CONTROL_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["PAIN_CONTROL_REVAMPED_LIVE"], live, "\t")
+      count = split(ENVIRON["pain_control_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["pain_control_revamped_resolve_values"], live, "\t")
       for (i = 1; i <= count; i++) {
         split(rows[i], field, "\t")
         name[i] = field[1]
-        value[i] = (live[i] != "") ? live[i] : field[2]
-        want["PAIN_CONTROL_REVAMPED_" toupper(field[1])] = i
+        value[i] = (live[i] != "") ? live[i] : revamped_encode(field[2])
+        key = "PAIN_CONTROL_REVAMPED_" toupper(field[1])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
+      for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
     }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END { for (i = 1; i <= count; i++) { print name[i] "\t" value[i] } }
   '
 }
 
 pain_control_revamped_setting_rows() {
-  pain_control_revamped_setting_rows_format=$(pain_control_revamped_format)
-  pain_control_revamped_setting_rows_live=$(tmux display-message -p "${pain_control_revamped_setting_rows_format}" 2>/dev/null) || pain_control_revamped_setting_rows_live=""
+  pain_control_revamped_setting_rows_format=$(pain_control_revamped_format) || return
+  pain_control_revamped_setting_rows_live=$(revamped_tmux_fields "${pain_control_revamped_setting_rows_format}") || return
   pain_control_revamped_resolve "${pain_control_revamped_setting_rows_live}"
 }
 
 pain_control_revamped_load() {
-  pain_control_revamped_load_values=$(pain_control_revamped_setting_rows)
+  pain_control_revamped_load_values=$(pain_control_revamped_setting_rows) || return
   while IFS='	' read -r pain_control_revamped_load_name pain_control_revamped_load_value; do
-    IFS= read -r "PAIN_CONTROL_REVAMPED_S_${pain_control_revamped_load_name}" <<EOF
-${pain_control_revamped_load_value}
-EOF
+    revamped_tmux_decode "${pain_control_revamped_load_value}" || return
+    eval "PAIN_CONTROL_REVAMPED_S_${pain_control_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${pain_control_revamped_load_values}
 EOF
@@ -83,7 +80,8 @@ pain_control_revamped_disabled() {
 
 pain_control_revamped_emit() {
   for pain_control_revamped_emit_arg in "$@"; do
-    PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}${pain_control_revamped_emit_arg}
+    revamped_tmux_word "${pain_control_revamped_emit_arg}"
+    PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
 "
   done
   PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}
@@ -221,7 +219,7 @@ pain_control_revamped_plan_vim() {
 pain_control_revamped_plan_zoom() {
   [ -n "${PAIN_CONTROL_REVAMPED_S_zoom_key}" ] || return 0
   pain_control_revamped_at_least 3.0 || return 0
-  pain_control_revamped_plan_zoom_tool=$(printf '%s\n' "${REVAMPED_LIB%/lib}/bin/pain-control-revamped" | sed -e "s/'/'\\\\''/g" -e 's/#/##/g')
+  pain_control_revamped_plan_zoom_tool=$(printf '%s\n' "${REVAMPED_LIB%/lib}/bin/pain-control-revamped" | sed -e "s/'/'\\\\''/g" -e 's/#/##/g') || return
   pain_control_revamped_plan_zoom_run="TMUX_PANE=#{pane_id} '${pain_control_revamped_plan_zoom_tool}' zoom"
   pain_control_revamped_bind "" "${PAIN_CONTROL_REVAMPED_S_zoom_key}" "Power zoom" run-shell "${pain_control_revamped_plan_zoom_run}"
 }
@@ -248,7 +246,7 @@ pain_control_revamped_zoom_panes() {
 }
 
 pain_control_revamped_zoom_out() {
-  pain_control_revamped_zoom_out_found=$(pain_control_revamped_zoom_panes "$1" "$2")
+  pain_control_revamped_zoom_out_found=$(pain_control_revamped_zoom_panes "$1" "$2") || return
   case "${pain_control_revamped_zoom_out_found}" in
   ph* | hp*) tmux swap-pane -d -s "$1" -t "$2" \; kill-pane -t "$2" \; set-option -pu -t "$1" "${PAIN_CONTROL_REVAMPED_ZOOM_HOLD}" \; select-window -t "${pain_control_revamped_zoom_out_found#* }" \; select-pane -t "$1" ;;
   h*) tmux kill-pane -t "$2" ;;
@@ -259,7 +257,7 @@ pain_control_revamped_zoom_out() {
 pain_control_revamped_zoom_in() {
   pain_control_revamped_zoom_in_say="Pane $1 is zoomed in its own window. Press the zoom key here or there to put it back."
   pain_control_revamped_zoom_in_hold="printf '%s\\n' '${pain_control_revamped_zoom_in_say}'; exec tail -f /dev/null"
-  pain_control_revamped_zoom_in_new=$(tmux new-window -d -a -t "$2" -P -F '#{window_id} #{pane_id}' -n "zoom $1" "${pain_control_revamped_zoom_in_hold}")
+  pain_control_revamped_zoom_in_new=$(tmux new-window -d -a -t "$2" -P -F '#{window_id} #{pane_id}' -n "zoom $1" "${pain_control_revamped_zoom_in_hold}") || return
   pain_control_revamped_zoom_in_window="${pain_control_revamped_zoom_in_new% *}"
   pain_control_revamped_zoom_in_pane="${pain_control_revamped_zoom_in_new#* }"
   tmux swap-pane -d -s "$1" -t "${pain_control_revamped_zoom_in_pane}" \; set-option -p -t "$1" "${PAIN_CONTROL_REVAMPED_ZOOM_HOLD}" "${pain_control_revamped_zoom_in_pane}" \; set-option -p -t "${pain_control_revamped_zoom_in_pane}" "${PAIN_CONTROL_REVAMPED_ZOOM_OF}" "$1" \; select-window -t "${pain_control_revamped_zoom_in_window}"
@@ -269,7 +267,7 @@ pain_control_revamped_zoom() {
   set -- display-message -p
   [ -z "${TMUX_PANE:-}" ] || set -- "$@" -t "${TMUX_PANE}"
   pain_control_revamped_zoom_state=$(tmux "$@" "#{pane_id}:#{window_id}:#{window_panes}:#{${PAIN_CONTROL_REVAMPED_ZOOM_OF}}:#{${PAIN_CONTROL_REVAMPED_ZOOM_HOLD}}" 2>/dev/null) || pain_control_revamped_zoom_state=""
-  IFS=: read -r pain_control_revamped_zoom_pane pain_control_revamped_zoom_window pain_control_revamped_zoom_count pain_control_revamped_zoom_of pain_control_revamped_zoom_hold <<EOF
+  IFS=: read -r pain_control_revamped_zoom_pane pain_control_revamped_zoom_window pain_control_revamped_zoom_count pain_control_revamped_zoom_of pain_control_revamped_zoom_hold <<EOF || return
 ${pain_control_revamped_zoom_state}
 EOF
   if [ -z "${pain_control_revamped_zoom_pane}" ]; then
@@ -288,9 +286,9 @@ EOF
 }
 
 pain_control_revamped_plan() {
-  pain_control_revamped_load
+  pain_control_revamped_load || return
   pain_control_revamped_plan_raw=$(tmux -V 2>/dev/null) || pain_control_revamped_plan_raw=""
-  PAIN_CONTROL_REVAMPED_TMUX=$(pain_control_revamped_parse_version "${pain_control_revamped_plan_raw}")
+  PAIN_CONTROL_REVAMPED_TMUX=$(pain_control_revamped_parse_version "${pain_control_revamped_plan_raw}") || return
   PAIN_CONTROL_REVAMPED_NOTES=0
   ! pain_control_revamped_at_least 3.1 || PAIN_CONTROL_REVAMPED_NOTES=1
   PAIN_CONTROL_REVAMPED_NOWRAP=0
@@ -303,12 +301,12 @@ pain_control_revamped_plan() {
   pain_control_revamped_plan_windows
   pain_control_revamped_plan_layouts
   pain_control_revamped_plan_extras
-  pain_control_revamped_plan_zoom
+  pain_control_revamped_plan_zoom || return
   pain_control_revamped_plan_focus
 }
 
 pain_control_revamped_apply() {
-  pain_control_revamped_plan
+  pain_control_revamped_plan || return
   set --
   pain_control_revamped_apply_sep=""
   while IFS= read -r pain_control_revamped_apply_line; do
@@ -318,7 +316,8 @@ pain_control_revamped_apply() {
     fi
     [ -z "${pain_control_revamped_apply_sep}" ] || set -- "$@" "${pain_control_revamped_apply_sep}"
     pain_control_revamped_apply_sep=""
-    set -- "$@" "${pain_control_revamped_apply_line}"
+    revamped_tmux_unword "${pain_control_revamped_apply_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${PAIN_CONTROL_REVAMPED_PLAN}
 PLAN
@@ -332,7 +331,8 @@ pain_control_revamped_apply_each() {
   set --
   while IFS= read -r pain_control_revamped_apply_each_line; do
     if [ -n "${pain_control_revamped_apply_each_line}" ]; then
-      set -- "$@" "${pain_control_revamped_apply_each_line}"
+      revamped_tmux_unword "${pain_control_revamped_apply_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -345,21 +345,21 @@ PLAN
 }
 
 pain_control_revamped_lines() {
-  printf '%s' "${PAIN_CONTROL_REVAMPED_PLAN}" | awk 'NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${PAIN_CONTROL_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 pain_control_revamped_json() {
-  printf '%s' "${PAIN_CONTROL_REVAMPED_PLAN}" | awk '
-    function quote(s,    out, i, c) {
+  printf '%s' "${PAIN_CONTROL_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -372,7 +372,7 @@ pain_control_revamped_bindings() {
 }
 
 pain_control_revamped_setting_name() {
-  pain_control_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  pain_control_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${PAIN_CONTROL_REVAMPED_NAMES} " in
   *" ${pain_control_revamped_setting_name_raw} "*) printf '%s\n' "${pain_control_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;

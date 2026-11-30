@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -73,7 +72,8 @@ file_holds() {
 
 setup() {
   ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
-  export HOME="${BATS_TEST_TMPDIR}/home"
+  export ROOT
+  export HOME="${BATS_TEST_TMPDIR:?}/home"
   mkdir -p "${HOME}" "${BATS_TEST_TMPDIR}/stubs"
   setup_tmux_server
   HOST="${TMUX_SOCKET}-host"

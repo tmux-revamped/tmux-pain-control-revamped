@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -22,13 +21,13 @@ plan_at() {
 
 refuse() {
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nfor a in "$@"; do [ "$a" != ";" ] || exit 1; [ "$a" != BAD ] || { printf "unknown key: BAD\\n" >&2; exit 1; }; done\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nfor a in \"\$@\"; do [ \"\$a\" != \";\" ] || exit 1; [ \"\$a\" != BAD ] || { printf \"unknown key: BAD\\\\n\" >&2; exit 1; }; done\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 }
 
 @test "pain - the version is read from tmux -V, next and rc builds included" {
   # Arrange
-  local script='for v in "tmux 3.6" "tmux next-3.7" "tmux 3.5a" "tmux master"; do printf "[%s]\n" "$(pain_control_revamped_parse_version "${v}")"; done'
+  local script="for v in \"tmux 3.6\" \"tmux next-3.7\" \"tmux 3.5a\" \"tmux master\"; do printf \"[%s]\\n\" \"\$(pain_control_revamped_parse_version \"\${v}\")\"; done"
 
   # Act
   lib_run pain "${script}"
@@ -39,7 +38,7 @@ refuse() {
 
 @test "pain - version_ge compares major and minor numbers" {
   # Arrange
-  local script='for pair in "3.2 3.1" "3.1 3.1" "3.0 3.1" "4.0 3.9" "2.9 3.0" "3.10 3.9" " 3.1" "x 3.1"; do set -- ${pair}; if pain_control_revamped_version_ge "${1:-}" "${2:-}"; then printf y; else printf n; fi; done'
+  local script="for pair in \"3.2 3.1\" \"3.1 3.1\" \"3.0 3.1\" \"4.0 3.9\" \"2.9 3.0\" \"3.10 3.9\" \" 3.1\" \"x 3.1\"; do set -- \${pair}; if pain_control_revamped_version_ge \"\${1:-}\" \"\${2:-}\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run pain "${script}"
@@ -50,7 +49,7 @@ refuse() {
 
 @test "pain - a key in the disabled list is left alone, commas or spaces" {
   # Arrange
-  local script='PAIN_CONTROL_REVAMPED_S_disabled_keys="|, -"; for k in "|" - "%" h; do if pain_control_revamped_disabled "$k"; then printf y; else printf n; fi; done'
+  local script="PAIN_CONTROL_REVAMPED_S_disabled_keys=\"|, -\"; for k in \"|\" - \"%\" h; do if pain_control_revamped_disabled \"\$k\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run pain "${script}"
@@ -63,10 +62,10 @@ refuse() {
   # Arrange
   option resize 9
   option join_key J
-  export PAIN_CONTROL_REVAMPED_JOIN_KEY=K
+  local pain_control_revamped_join_key=K
 
   # Act
-  lib_run pain 'pain_control_revamped_load; printf "%s %s %s\n" "${PAIN_CONTROL_REVAMPED_S_resize}" "${PAIN_CONTROL_REVAMPED_S_join_key}" "${PAIN_CONTROL_REVAMPED_S_break_key}"'
+  PAIN_CONTROL_REVAMPED_JOIN_KEY="${pain_control_revamped_join_key}" lib_run pain "pain_control_revamped_load; printf \"%s %s %s\\n\" \"\${PAIN_CONTROL_REVAMPED_S_resize}\" \"\${PAIN_CONTROL_REVAMPED_S_join_key}\" \"\${PAIN_CONTROL_REVAMPED_S_break_key}\""
 
   # Assert
   [[ "${output}" == "9 K !" ]]
@@ -75,10 +74,10 @@ refuse() {
 @test "pain - an empty tmux option means the default and an empty environment value means none" {
   # Arrange
   option break_key ''
-  export PAIN_CONTROL_REVAMPED_JOIN_KEY=
+  local pain_control_revamped_join_key=''
 
   # Act
-  lib_run pain 'pain_control_revamped_load; printf "[%s][%s]\n" "${PAIN_CONTROL_REVAMPED_S_break_key}" "${PAIN_CONTROL_REVAMPED_S_join_key}"'
+  PAIN_CONTROL_REVAMPED_JOIN_KEY="${pain_control_revamped_join_key}" lib_run pain "pain_control_revamped_load; printf \"[%s][%s]\\n\" \"\${PAIN_CONTROL_REVAMPED_S_break_key}\" \"\${PAIN_CONTROL_REVAMPED_S_join_key}\""
 
   # Assert
   [[ "${output}" == "[!][]" ]]
@@ -90,7 +89,7 @@ refuse() {
   option vim_pattern "${pattern}"
 
   # Act
-  lib_run pain 'pain_control_revamped_load; printf "%s\n" "${PAIN_CONTROL_REVAMPED_S_vim_pattern}"'
+  lib_run pain "pain_control_revamped_load; printf \"%s\\n\" \"\${PAIN_CONTROL_REVAMPED_S_vim_pattern}\""
 
   # Assert
   [[ "${output}" == '(\S+/)?vim' ]]
@@ -101,7 +100,7 @@ refuse() {
   export REVAMPED_TEST_TMUX_FAIL=1
 
   # Act
-  lib_run pain 'pain_control_revamped_load; printf "%s\n" "${PAIN_CONTROL_REVAMPED_S_resize}"'
+  lib_run pain "pain_control_revamped_load; printf \"%s\\n\" \"\${PAIN_CONTROL_REVAMPED_S_resize}\""
 
   # Assert
   [[ "${output}" == "5" ]]
@@ -268,31 +267,31 @@ refuse() {
 
 @test "pain - apply sends every binding to tmux in one call" {
   # Arrange
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run pain pain_control_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run pain pain_control_revamped_apply
 
   # Assert
-  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|;|bind-key|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;|bind-key|' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|;$' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;$' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "pain - apply calls tmux for nothing when every key is disabled" {
   # Arrange
   option disabled_keys 'h C-h j C-j k C-k l C-l H J K L | - " % \ _ * c @ ! { } + m ='
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run pain pain_control_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run pain pain_control_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c '^bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
@@ -309,7 +308,7 @@ refuse() {
 
 @test "pain - json escapes quotes and backslashes" {
   # Arrange
-  local script='PAIN_CONTROL_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\n")"; pain_control_revamped_json'
+  local script="PAIN_CONTROL_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\n\")\"; pain_control_revamped_json"
 
   # Act
   lib_run pain "${script}"
@@ -331,7 +330,7 @@ refuse() {
 
 @test "pain - a setting name comes from its long option" {
   # Arrange
-  local script='for o in --join-key --smart-split-key --colour; do printf "[%s]" "$(pain_control_revamped_setting_name "$o")"; done'
+  local script="for o in --join-key --smart-split-key --colour; do printf \"[%s]\" \"\$(pain_control_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run pain "${script}"
@@ -344,16 +343,16 @@ refuse() {
   # Arrange
   refuse
   option join_key BAD
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run pain pain_control_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run pain pain_control_revamped_apply
 
   # Assert
   [[ "${status}" -eq 1 ]]
   [[ "${output}" == *"unknown key: BAD"* ]]
-  run grep -c '|;|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;|' "${tmux_argv}"
   [[ "${output}" == "0" ]]
-  run grep -c '^bind-key\|^set-option' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" -ge 1 ]]
 }
