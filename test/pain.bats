@@ -356,3 +356,17 @@ refuse() {
   REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" -ge 1 ]]
 }
+
+@test "pain - an empty plan argument reaches tmux as one empty argument, one command at a time" {
+  # Arrange
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+
+  # Act
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run pain 'pain_control_revamped_emit set-option -g @a ""; pain_control_revamped_emit set-option -g @b 1; pain_control_revamped_apply_each'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run cat "${tmux_argv}"
+  [[ "${output}" == "set-option|-g|@a|
+set-option|-g|@b|1" ]]
+}

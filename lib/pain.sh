@@ -81,7 +81,7 @@ pain_control_revamped_disabled() {
 pain_control_revamped_emit() {
   for pain_control_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${pain_control_revamped_emit_arg}"
-    PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${PAIN_CONTROL_REVAMPED_EMPTY}}
 "
   done
   PAIN_CONTROL_REVAMPED_PLAN="${PAIN_CONTROL_REVAMPED_PLAN}
@@ -317,6 +317,7 @@ pain_control_revamped_apply() {
     fi
     [ -z "${pain_control_revamped_apply_sep}" ] || set -- "$@" "${pain_control_revamped_apply_sep}"
     pain_control_revamped_apply_sep=""
+    [ "${pain_control_revamped_apply_line}" != "${PAIN_CONTROL_REVAMPED_EMPTY}" ] || pain_control_revamped_apply_line=""
     revamped_tmux_unword "${pain_control_revamped_apply_line}" || return
     set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
@@ -332,6 +333,7 @@ pain_control_revamped_apply_each() {
   set --
   while IFS= read -r pain_control_revamped_apply_each_line; do
     if [ -n "${pain_control_revamped_apply_each_line}" ]; then
+      [ "${pain_control_revamped_apply_each_line}" != "${PAIN_CONTROL_REVAMPED_EMPTY}" ] || pain_control_revamped_apply_each_line=""
       revamped_tmux_unword "${pain_control_revamped_apply_each_line}" || return
       set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
