@@ -242,7 +242,8 @@ pain_control_revamped_plan_focus() {
 }
 
 pain_control_revamped_zoom_panes() {
-  tmux list-panes -a -F '#{pane_id} #{window_id}' 2>/dev/null | awk -v pane="$1" -v hold="$2" '$1 == pane { have = have "p" } $1 == hold { have = have "h"; window = $2 } END { print have " " window }'
+  pain_control_revamped_zoom_panes_raw=$(tmux list-panes -a -F '#{pane_id} #{window_id}' 2>/dev/null) || pain_control_revamped_zoom_panes_raw=""
+  printf '%s' "${pain_control_revamped_zoom_panes_raw}" | awk -v pane="$1" -v hold="$2" '$1 == pane { have = have "p" } $1 == hold { have = have "h"; window = $2 } END { print have " " window }'
 }
 
 pain_control_revamped_zoom_out() {
