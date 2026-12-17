@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pain-control-revamped</h1>
 
-# tmux-pain-control-revamped
+<div align="center">
 
 <strong>tmux 的窗格和窗口管理按键，适配 tmux 版本，兼容 vim，每个 prefix 按键都可禁用。</strong>
 
@@ -41,7 +41,7 @@ bind-key -N Select pane below C-j select-pane -D
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 家族的最低版本；更旧的版本会少掉它不支持的按键 |
 | `ps` | 任意 | 开启 vim 导航时 |
 | gum | 可选 | `pain-control-revamped` 的菜单、表格和颜色；没有它时每个命令都输出纯文本 |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 ## 用法
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pain-control-revamped apply` | 立即绑定所有按键；tmux 加载插件时入口文件会运行它 |
 | `pain-control-revamped list` | 打印 apply 会做的每个绑定；`--json` 输出一个对象 |
 | `pain-control-revamped zoom` | 把窗格移到它自己的窗口，在原位留下占位窗格；在任意一处再次运行，就把窗格放回原位 |
@@ -83,7 +83,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 | `pain-control-revamped` | 在终端中显示菜单 |
 
 | tmux 选项 | 默认值 | 含义 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@pain_control_revamped_resize` | `5` | 每次调整大小移动的格数 |
 | `@pain_control_revamped_new_window_path` | `true` | `c` 在窗格所在的文件夹打开新窗口 |
 | `@pain_control_revamped_disabled_keys` | 无 | 不绑定的按键，用空格或逗号分隔 |
@@ -106,7 +106,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 这些按键都在 prefix 之后按。pain-control 是 tmux-revamped 家族中声明的覆盖者，所以它们按设计替换 tmux 自带的按键。
 
 | 按键 | 作用 | 选项 |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `h` `j` `k` `l`、`C-h` `C-j` `C-k` `C-l` | 选择左、下、上、右的窗格 | 无 |
 | `H` `J` `K` `L` | 调整窗格大小，可重复 | 无 |
 | `\|` 和 `%`、`-` 和 `"` | 在当前文件夹向右或向下分割 | 无 |
@@ -192,19 +192,19 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -231,7 +231,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

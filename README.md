@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pain-control-revamped</h1>
 
-# tmux-pain-control-revamped
+<div align="center">
 
 <strong>Pane and window management bindings for tmux, version aware, vim friendly, every prefix key can be disabled.</strong>
 
@@ -41,7 +41,7 @@ Every key is checked against the tmux version, carries a note that `prefix ?` sh
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor; older versions lose the keys they lack |
 | `ps` | any | vim navigation, when it is on |
 | gum | optional | the menu, tables and colours of `pain-control-revamped`; without it every command prints plain text |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 ## Usage
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pain-control-revamped apply` | Binds every key now; the entry point runs it when tmux loads the plugin |
 | `pain-control-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `pain-control-revamped zoom` | Moves the pane to a window of its own, leaving a placeholder in its place; run again in either, it puts the pane back |
@@ -83,7 +83,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 | `pain-control-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@pain_control_revamped_resize` | `5` | Cells per resize step |
 | `@pain_control_revamped_new_window_path` | `true` | `c` opens the new window in the pane's folder |
 | `@pain_control_revamped_disabled_keys` | none | Keys to leave alone, separated by spaces or commas |
@@ -106,7 +106,7 @@ The options were named `@pane_control_*`, `@pane_resize` and `@new_window_path` 
 All of these follow the prefix. pain-control is a declared overrider in the tmux-revamped family, so they replace stock tmux keys by design.
 
 | Key | Action | Option |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `h` `j` `k` `l`, `C-h` `C-j` `C-k` `C-l` | Select the pane left, below, above or right | none |
 | `H` `J` `K` `L` | Resize the pane, repeatable | none |
 | `\|` and `%`, `-` and `"` | Split right or down in the current folder | none |
@@ -192,19 +192,19 @@ Version checks drop what an older tmux lacks: full splits need 2.3, marks 2.1, p
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -231,7 +231,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

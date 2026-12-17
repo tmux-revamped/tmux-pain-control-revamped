@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-pain-control-revamped</h1>
 
-# tmux-pain-control-revamped
+<div align="center">
 
 <strong>tmux のペインとウィンドウの操作キー。tmux のバージョンに対応し、vim と共存でき、どの prefix キーも無効にできます。</strong>
 
@@ -41,7 +41,7 @@ bind-key -N Select pane below C-j select-pane -D
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。古い版ではその版にないキーが外れます |
 | `ps` | 任意 | vim ナビゲーションを有効にしたとき |
 | gum | 任意 | `pain-control-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 ## 使い方
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `pain-control-revamped apply` | すべてのキーをいま割り当てます。tmux がプラグインを読み込むとエントリーポイントがこれを実行します |
 | `pain-control-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | `pain-control-revamped zoom` | ペインを専用のウィンドウへ移し、元の場所にプレースホルダーを残します。どちらかでもう一度実行すると元に戻します |
@@ -83,7 +83,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 | `pain-control-revamped` | 端末ではメニューを表示します |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@pain_control_revamped_resize` | `5` | 1 回のリサイズで動くセル数 |
 | `@pain_control_revamped_new_window_path` | `true` | `c` で開く新しいウィンドウをペインのフォルダーで開きます |
 | `@pain_control_revamped_disabled_keys` | なし | 割り当てないキー。空白かカンマで区切ります |
@@ -106,7 +106,7 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 どれも prefix のあとに押します。pain-control は tmux-revamped ファミリーで宣言された上書き役なので、これらのキーは意図して tmux 標準のキーを置き換えます。
 
 | キー | 動作 | オプション |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `h` `j` `k` `l`、`C-h` `C-j` `C-k` `C-l` | 左、下、上、右のペインを選びます | なし |
 | `H` `J` `K` `L` | ペインのサイズを変えます。繰り返し可能 | なし |
 | `\|` と `%`、`-` と `"` | 現在のフォルダーで右か下に分割します | なし |
@@ -192,19 +192,19 @@ run-shell ~/.tmux/plugins/tmux-pain-control-revamped/pain-control-revamped.tmux
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -231,7 +231,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

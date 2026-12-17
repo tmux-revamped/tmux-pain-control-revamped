@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-pain-control-revamped. What i
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`pain-control-revamped.tmux`](pain-control-revamped.tmux) | The entry point TPM runs: it runs `bin/pain-control-revamped apply` |
 | [`bin/pain-control-revamped`](bin/pain-control-revamped) | The command: `apply`, `list`, `zoom`, `doctor`, `version`, `help` and the menu. `apply` and `zoom` run without loading the interface modules |
 | [`lib/pain.sh`](lib/pain.sh) | Reading the settings, the version checks, the binding plan and power zoom |
