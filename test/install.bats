@@ -91,3 +91,34 @@ complete_words() {
   # Assert
   [[ -z "${output}" ]]
 }
+
+fish_complete() {
+  fish -c "source \$argv[1]; complete -C \$argv[2]" "${ROOT}/completions/pain-control-revamped.fish" "$1"
+}
+
+@test "install - fish completes the commands" {
+  # Arrange
+  local line="pain-control-revamped doct"
+
+  # Act
+  run fish_complete "${line}"
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${output}" == doctor$'\t'* ]]
+}
+
+@test "install - fish completes only the themes after --theme, never a file" {
+  # Arrange
+  local line="pain-control-revamped --theme "
+
+  # Act
+  run fish_complete "${line}"
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  local names
+  names="$(cut -f 1 <<<"${output}")"
+  [[ "${names}" == $'catppuccin-latte\ncatppuccin-mocha\ndracula\ngruvbox\nkodougu\nmono\nnord\ntokyo-night' ]]
+}
