@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.2.1...v3.2.2) (2026-12-18)
+
+### Bug Fixes
+
+* keep an empty plan argument as one argument ([5d64579](https://github.com/tmux-revamped/tmux-pain-control-revamped/commit/5d64579503def651fa6eab41d44fae3305d12af9))
+* offer no file after a fish option's value ([f1efc9a](https://github.com/tmux-revamped/tmux-pain-control-revamped/commit/f1efc9a9bdaae1e5c141da97d48431ca0a7c9e91))
+
 ## [3.2.1](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.2.0...v3.2.1) (2026-11-30)
 
 ### Bug Fixes
