@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.3](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.2.2...v3.2.3) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([29af4fe](https://github.com/tmux-revamped/tmux-pain-control-revamped/commit/29af4fe0cc79730cc3540a0dc81d03e57d4163b7))
+
 ## [3.2.2](https://github.com/tmux-revamped/tmux-pain-control-revamped/compare/v3.2.1...v3.2.2) (2026-12-18)
 
 ### Bug Fixes
